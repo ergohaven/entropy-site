@@ -13,6 +13,11 @@
         <a href="{{ site.Params.githubURL }}">
           {{ .Params.nav.github }} <span aria-hidden="true">↗</span>
         </a>
+        {{ with .Params.community }}
+          <a href="{{ .url }}">
+            {{ .label }} <span aria-hidden="true">↗</span>
+          </a>
+        {{ end }}
       </nav>
 
       <details class="language-menu" data-language-menu>
