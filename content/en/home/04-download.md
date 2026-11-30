@@ -33,15 +33,63 @@ platforms:
       - id: deb
         name: DEB · Debian / Ubuntu
         action_label: Download DEB
-        instruction: Install the DEB using your distribution's package manager, then launch Entropy from the applications menu. The package includes udev rules; reconnect the device after installation.
+        instruction: |-
+          1. Download the DEB using the button above.
+          2. Open a terminal in the folder containing the downloaded file and run:
+
+             `sudo apt install ./entropy-*-amd64.deb`
+
+          3. Confirm the installation and wait for it to finish. Reconnect your keyboard, then open Entropy from the applications menu or run:
+
+             `entropy`
+
+          APT installs the required dependencies. Device access rules (udev) are included in the package; you do not need to install them separately.
+
+          **Updates:** quit Entropy, download the new DEB, and repeat the installation command. You do not need to uninstall the previous version.
+
+          The asterisk matches the version number. If the folder contains several Entropy versions, use the exact filename of the package you want to install.
       - id: rpm
         name: RPM · Fedora / openSUSE
         action_label: Download RPM
-        instruction: Install the RPM using your distribution's package manager, then launch Entropy from the applications menu. The package includes udev rules; reconnect the device after installation.
+        instruction: |-
+          1. Download the RPM using the button above and open a terminal in the folder containing the file.
+          2. Run the command for your distribution.
+
+             **Fedora:**
+
+             `sudo dnf install ./entropy-*-x86_64.rpm`
+
+             **openSUSE:**
+
+             `sudo zypper install ./entropy-*-x86_64.rpm`
+
+          3. Confirm the installation and wait for it to finish. Reconnect your keyboard, then open Entropy from the applications menu or run:
+
+             `entropy`
+
+          The package manager installs the required dependencies. Device access rules (udev) are included in the package.
+
+          **Updates:** quit Entropy, download the new RPM, and repeat the command for your distribution. You do not need to uninstall the previous version.
+
+          The asterisk matches the version number. If the folder contains several Entropy versions, use the exact filename of the package you want to install.
       - id: arch
         name: Arch · pkg.tar.zst
         action_label: Download Arch package
-        instruction: Install the downloaded package with pacman, then launch Entropy from the applications menu. The package includes udev rules; reconnect the device after installation.
+        instruction: |-
+          1. Download the Arch package using the button above. Do not unpack the .pkg.tar.zst file.
+          2. Open a terminal in the folder containing the file and run:
+
+             `sudo pacman -U ./entropy-*-x86_64.pkg.tar.zst`
+
+          3. Confirm the installation and wait for it to finish. Reconnect your keyboard, then open Entropy from the applications menu or run:
+
+             `entropy`
+
+          Pacman installs the required dependencies from your configured repositories. Device access rules (udev) are included in the package.
+
+          **Updates:** quit Entropy, download the new package, and repeat the same command. You do not need to uninstall the previous version.
+
+          The asterisk matches the version number. If the folder contains several Entropy versions, use the exact filename of the package you want to install.
   - id: windows
     name: Windows
     build_title: Entropy for Windows
