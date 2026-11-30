@@ -37,6 +37,9 @@ footer:
   credit_url: https://eh.industries/
   github_label: GitHub
   releases_label: Releases
+  community:
+    label: Discord
+    url: https://discord.gg/v5J9gtjDf
   license_label: GPL-3.0
 not_found:
   meta_title: Page not found — Entropy

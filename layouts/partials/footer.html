@@ -10,6 +10,9 @@
     <nav class="site-footer__links" aria-label="{{ .Params.a11y.footer_navigation }}">
       <a href="{{ site.Params.githubURL }}">{{ .Params.footer.github_label }}</a>
       <a href="{{ site.Params.releasesURL }}">{{ .Params.footer.releases_label }}</a>
+      {{ with .Params.footer.community }}
+        <a href="{{ .url }}">{{ .label }}</a>
+      {{ end }}
       <span class="site-footer__license">{{ .Params.footer.license_label }}</span>
     </nav>
   </div>

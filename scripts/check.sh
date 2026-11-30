@@ -281,7 +281,10 @@ for page in public/index.html public/ru/index.html; do
   rg -q 'data-download-instruction=windows' "$page"
   rg -q 'data-download-instruction=macos' "$page"
   rg -q 'data-download-instruction=macos[^>]*>.*<ol><li>' "$page"
-  if rg -q 'Telegram|xattr -dr com\.apple\.quarantine' "$page"; then
+  mac_instruction=$(<"$page")
+  mac_instruction=${mac_instruction#*data-download-instruction=macos}
+  mac_instruction=${mac_instruction%%</div>*}
+  if printf '%s\n' "$mac_instruction" | rg -q 'Telegram|xattr -dr com\.apple\.quarantine'; then
     echo "Mac installation instructions must not mention Telegram or quarantine commands" >&2
     exit 1
   fi

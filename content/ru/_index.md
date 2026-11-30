@@ -37,6 +37,9 @@ footer:
   credit_url: https://eh.works/
   github_label: GitHub
   releases_label: Релизы
+  community:
+    label: Telegram
+    url: https://t.me/+E-mlq11c97AyZmY6
   license_label: GPL-3.0
 not_found:
   meta_title: Страница не найдена — Entropy
