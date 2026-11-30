@@ -164,8 +164,8 @@ rg -q 'Entropy для Windows' public/ru/index.html
 rg -q 'Скачать EXE' public/ru/index.html
 rg -q 'Установка и запуск' public/ru/index.html
 rg -q 'Не удалось получить данные о релизе\. Откройте релизы на GitHub' public/ru/index.html
-rg -Fq 'chmod +x Entropy*.AppImage' public/index.html
-rg -Fq 'chmod +x Entropy*.AppImage' public/ru/index.html
+rg -Fq 'chmod +x entropy-*.AppImage' public/index.html
+rg -Fq 'chmod +x entropy-*.AppImage' public/ru/index.html
 rg -q 'udev' public/index.html public/ru/index.html
 
 if rg -q 'Раскладка и выбор клавиш|Подстановка текста|Архитектура Mac|Другая / не уверен|Portable EXE|portable EXE' public/ru/index.html; then
@@ -265,7 +265,12 @@ for page in public/index.html public/ru/index.html; do
   rg -q 'data-back-to-top' "$page"
   rg -q 'data-download-flow' "$page"
   rg -q 'data-platform-select' "$page"
-  rg -q 'data-architecture-select' "$page"
+  rg -q 'data-variant-select' "$page"
+  for variant in appimage deb rpm arch; do
+    rg -q "data-download-variant=$variant" "$page"
+  done
+  rg -Fq 'brew install --cask ergohaven/tap/entropy' "$page"
+  rg -Fq 'brew upgrade --cask ergohaven/tap/entropy' "$page"
   rg -q 'data-download-action' "$page"
   rg -q 'data-release-notes' "$page"
   rg -q 'value=linux' "$page"
@@ -275,7 +280,7 @@ for page in public/index.html public/ru/index.html; do
   rg -q 'data-download-instruction=linux' "$page"
   rg -q 'data-download-instruction=windows' "$page"
   rg -q 'data-download-instruction=macos' "$page"
-  rg -q 'data-download-instruction=macos[^>]*><ol><li>' "$page"
+  rg -q 'data-download-instruction=macos[^>]*>.*<ol><li>' "$page"
   if rg -q 'Telegram|xattr -dr com\.apple\.quarantine' "$page"; then
     echo "Mac installation instructions must not mention Telegram or quarantine commands" >&2
     exit 1
@@ -370,6 +375,9 @@ rg -q 'FreeBSD|OpenBSD|NetBSD' assets/js/site.js
 rg -q 'isIPadOS' assets/js/site.js
 rg -q 'api\.github\.com/repos/ergohaven/entropy/releases/latest' hugo.yaml
 rg -q -- '-x86_64\.AppImage' hugo.yaml
+rg -q -- '-amd64\.deb' hugo.yaml
+rg -q -- '-x86_64\.rpm' hugo.yaml
+rg -q -- '-x86_64\.pkg\.tar\.zst' hugo.yaml
 rg -q -- '-windows-x86_64\.exe' hugo.yaml
 rg -q -- '-macos-arm64\.dmg' hugo.yaml
 rg -q -- '-macos-x86_64\.dmg' hugo.yaml

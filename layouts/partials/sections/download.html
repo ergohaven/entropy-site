@@ -39,6 +39,7 @@
                   data-architecture="{{ .architecture }}"
                   data-action-label="{{ .action_label }}"
                   data-platform-name="{{ .name }}"
+                  data-variant-label="{{ .variant_label }}"
                 >{{ .name }}</option>
               {{ end }}
             </select>
@@ -46,12 +47,15 @@
           </span>
         </label>
 
-        <label class="download-field" data-architecture-field hidden>
-          <span class="download-field__label">{{ .Params.flow.architecture_label }}</span>
+        <label class="download-field" data-variant-field hidden>
+          <span class="download-field__label" data-variant-field-label></span>
           <span class="download-select">
-            <select data-architecture-select disabled>
-              {{ range .Params.architectures }}
-                <option value="{{ .id }}">{{ .name }}</option>
+            <select data-variant-select disabled>
+              {{ range .Params.platforms }}
+                {{ $platform := .id }}
+                {{ range .variants }}
+                  <option value="{{ .id }}" data-platform="{{ $platform }}" data-action-label="{{ .action_label }}">{{ .name }}</option>
+                {{ end }}
               {{ end }}
             </select>
             <i aria-hidden="true"></i>
@@ -94,17 +98,26 @@
       <div class="download-flow__installation">
         <p class="download-flow__installation-label">{{ .Params.flow.installation_label }}</p>
         {{ range .Params.platforms }}
+          {{ $platform := . }}
+          {{ $instructions := slice . }}
+          {{ with .variants }}
+            {{ $specific := where . "instruction" "ne" nil }}
+            {{ if $specific }}{{ $instructions = $specific }}{{ end }}
+          {{ end }}
+          {{ range $instructions }}
           {{ if not .instruction }}
-            {{ errorf "Download platform %q requires an installation instruction" .id }}
+            {{ errorf "Download platform %q requires an installation instruction" $platform.id }}
           {{ end }}
           <div
             class="download-flow__instruction"
-            data-download-instruction="{{ .id }}"
-            {{ if ne .id $firstPlatform.id }}hidden{{ end }}
+            data-download-instruction="{{ $platform.id }}"
+            {{ if ne .id $platform.id }}data-download-variant="{{ .id }}"{{ end }}
+            {{ if or (ne $platform.id $firstPlatform.id) (and (ne .id $platform.id) (ne .id (index site.Params.download_assets $platform.id).default_variant)) }}hidden{{ end }}
           >
             {{ $.RenderString (dict "display" "block") .instruction }}
             {{ with .command }}<code>{{ . }}</code>{{ end }}
           </div>
+          {{ end }}
         {{ end }}
       </div>
       <noscript>

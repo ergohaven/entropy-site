@@ -5,7 +5,6 @@ secondary:
   label: Explore the source
 flow:
   os_label: Operating system
-  architecture_label: Mac architecture
   installation_label: Installation and launch
   loading: Finding the latest release on GitHub…
   ready: Latest release · Version {version} · {architecture} · {size}
@@ -24,8 +23,25 @@ platforms:
     build_title: Entropy for Linux
     architecture: x86_64
     action_label: Download AppImage
-    instruction: Download the AppImage, make it executable with the command below, and run it. If the device is not detected, install suitable udev rules for the Vial/HID device and reconnect it.
-    command: chmod +x Entropy*.AppImage
+    variant_label: Package format
+    variants:
+      - id: appimage
+        name: AppImage · portable
+        action_label: Download AppImage
+        instruction: Download the AppImage, make it executable with the command below, and run it. If the device is not detected, install suitable udev rules for the Vial/HID device and reconnect it.
+        command: chmod +x entropy-*.AppImage
+      - id: deb
+        name: DEB · Debian / Ubuntu
+        action_label: Download DEB
+        instruction: Install the DEB using your distribution's package manager, then launch Entropy from the applications menu. The package includes udev rules; reconnect the device after installation.
+      - id: rpm
+        name: RPM · Fedora / openSUSE
+        action_label: Download RPM
+        instruction: Install the RPM using your distribution's package manager, then launch Entropy from the applications menu. The package includes udev rules; reconnect the device after installation.
+      - id: arch
+        name: Arch · pkg.tar.zst
+        action_label: Download Arch package
+        instruction: Install the downloaded package with pacman, then launch Entropy from the applications menu. The package includes udev rules; reconnect the device after installation.
   - id: windows
     name: Windows
     build_title: Entropy for Windows
@@ -36,14 +52,28 @@ platforms:
     name: macOS
     build_title: Entropy for macOS
     action_label: Download DMG
+    variant_label: Mac architecture
+    variants:
+      - id: arm64
+        name: Apple Silicon · arm64
+      - id: x86_64
+        name: Intel · x86_64
     instruction: |-
+      **Homebrew:** install Entropy from Ergohaven's tap. Homebrew selects the build for your Mac.
+
+      `brew install --cask ergohaven/tap/entropy`
+
+      **Manual DMG installation:**
+
       1. Download and open the DMG for your Mac.
       2. Drag Entropy.app onto Applications, eject the image, and launch Entropy from Applications.
       3. If macOS blocks it, open **System Settings → Privacy & Security → Open Anyway** and confirm.
 
       **Text Expander:** allow Accessibility and Input Monitoring, then quit with ⌘Q and reopen.
 
-      **Updates:** quit Entropy with ⌘Q, install the new copy, and choose Replace. Keep existing permission grants.
+      **Updates:** quit Entropy with ⌘Q. For a manual installation, replace the app with the new DMG copy. Keep existing permission grants. For a Homebrew installation, run:
+
+      `brew upgrade --cask ergohaven/tap/entropy`
 
       The app uses a project self-signed certificate and is not notarized by Apple.
   - id: other
@@ -51,11 +81,6 @@ platforms:
     build_title: All Entropy builds
     action_label: View all releases
     instruction: Open GitHub Releases and choose the asset that matches your system.
-architectures:
-  - id: arm64
-    name: Apple Silicon · arm64
-  - id: x86_64
-    name: Intel · x86_64
 ---
 
 Choose a build, connect a Vial-compatible device, and start with the layout already stored in its firmware.\

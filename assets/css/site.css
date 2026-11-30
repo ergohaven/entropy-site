@@ -1249,7 +1249,7 @@ html[data-theme="dark"] .download {
   gap: 1rem;
 }
 
-.download-flow[data-platform="macos"] .download-flow__selectors {
+.download-flow[data-has-variants="true"] .download-flow__selectors {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -1773,7 +1773,7 @@ html[data-theme="dark"] .download {
     opacity: 0.28;
   }
 
-  .download-flow[data-platform="macos"] .download-flow__selectors {
+  .download-flow[data-has-variants="true"] .download-flow__selectors {
     grid-template-columns: 1fr;
   }
 

@@ -281,8 +281,10 @@
     if (!downloadFlow) return;
 
     const platformSelect = downloadFlow.querySelector('[data-platform-select]');
-    const architectureField = downloadFlow.querySelector('[data-architecture-field]');
-    const architectureSelect = downloadFlow.querySelector('[data-architecture-select]');
+    const variantField = downloadFlow.querySelector('[data-variant-field]');
+    const variantLabel = downloadFlow.querySelector('[data-variant-field-label]');
+    const variantSelect = downloadFlow.querySelector('[data-variant-select]');
+    const variantOptions = [...(variantSelect?.options || [])];
     const manifestElement = downloadFlow.querySelector('[data-download-manifest]');
     const packageName = downloadFlow.querySelector('[data-download-package]');
     const status = downloadFlow.querySelector('[data-download-status]');
@@ -350,14 +352,27 @@
       const platformName = option?.dataset.platformName || '';
       const platformConfig = manifest[platform];
       const isMac = platform === 'macos';
+      const choices = variantOptions.filter((choice) => choice.dataset.platform === platform);
+      const hasVariants = choices.length > 1;
+
+      if (variantSelect && variantSelect.dataset.platform !== platform) {
+        variantSelect.replaceChildren(...choices.map((choice) => choice.cloneNode(true)));
+        variantSelect.value = platformConfig?.default_variant || '';
+        variantSelect.dataset.platform = platform;
+      }
+      const variant = hasVariants ? variantSelect?.value : platformConfig?.default_variant;
+      const variantOption = variantSelect?.selectedOptions[0];
 
       downloadFlow.dataset.platform = platform;
+      downloadFlow.dataset.hasVariants = String(hasVariants);
       downloadFlow.setAttribute('aria-busy', String(releaseState === 'loading'));
-      if (architectureField) architectureField.hidden = !isMac;
-      if (architectureSelect) architectureSelect.disabled = !isMac;
+      if (variantField) variantField.hidden = !hasVariants;
+      if (variantLabel) variantLabel.textContent = option?.dataset.variantLabel || '';
+      if (variantSelect) variantSelect.disabled = !hasVariants;
       if (packageName) packageName.textContent = option?.dataset.buildTitle || '';
       installationInstructions.forEach((instruction) => {
-        instruction.hidden = instruction.dataset.downloadInstruction !== platform;
+        instruction.hidden = instruction.dataset.downloadInstruction !== platform
+          || Boolean(instruction.dataset.downloadVariant && instruction.dataset.downloadVariant !== variant);
       });
 
       if (releaseNotes) releaseNotes.href = releasePageUrl;
@@ -383,9 +398,6 @@
         return;
       }
 
-      const variant = isMac
-        ? architectureSelect?.value
-        : platformConfig?.default_variant;
       const suffix = platformConfig?.variants?.[variant]?.suffix;
       const asset = suffix
         ? releaseData?.assets?.find((candidate) => (
@@ -405,7 +417,7 @@
 
       downloadFlow.dataset.state = 'ready';
       const architecture = isMac
-        ? architectureSelect?.value || ''
+        ? variant || ''
         : option?.dataset.architecture || '';
       status.textContent = formatTemplate(status.dataset.readyTemplate, {
         version: releaseData.tag_name.replace(/^v(?=\d)/i, ''),
@@ -413,21 +425,18 @@
         size: formatFileSize(asset.size)
       });
       setAction(
-        option?.dataset.actionLabel || action.dataset.releasesLabel,
+        variantOption?.dataset.actionLabel || option?.dataset.actionLabel || action.dataset.releasesLabel,
         asset.browser_download_url,
         true
       );
     };
-
-    const defaultMacVariant = manifest.macos?.default_variant;
-    if (architectureSelect && defaultMacVariant) architectureSelect.value = defaultMacVariant;
 
     platformSelect.addEventListener('change', () => {
       automaticSelection = false;
       renderDownloadFlow();
     });
 
-    architectureSelect?.addEventListener('change', () => {
+    variantSelect?.addEventListener('change', () => {
       renderDownloadFlow();
     });
 

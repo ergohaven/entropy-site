@@ -42,10 +42,16 @@ params:
   release_api_url: https://api.github.com/repos/ergohaven/entropy/releases/latest
   download_assets:
     linux:
-      default_variant: x86_64
+      default_variant: appimage
       variants:
-        x86_64:
+        appimage:
           suffix: -x86_64.AppImage
+        deb:
+          suffix: -amd64.deb
+        rpm:
+          suffix: -x86_64.rpm
+        arch:
+          suffix: -x86_64.pkg.tar.zst
     windows:
       default_variant: x86_64
       variants:
