@@ -277,6 +277,28 @@
     return 'other';
   };
 
+  // Current Firefox and Chromium report "Linux x86_64" on every Linux host, so
+  // only older browsers name an ARM CPU here; Chromium-based browsers are asked
+  // through client hints below. An empty result keeps the platform's default.
+  const detectArchitecture = () => {
+    const source = `${navigator.platform || ''} ${navigator.userAgent || ''}`;
+    if (/\b(aarch64|arm64|armv8)/i.test(source)) return 'aarch64';
+    return '';
+  };
+
+  const detectArchitectureFromClientHints = () => {
+    const getHighEntropyValues = navigator.userAgentData?.getHighEntropyValues;
+    if (typeof getHighEntropyValues !== 'function') return Promise.resolve('');
+
+    return getHighEntropyValues.call(navigator.userAgentData, ['architecture', 'bitness'])
+      .then(({ architecture, bitness }) => {
+        if (architecture === 'arm' && bitness === '64') return 'aarch64';
+        if (architecture === 'x86' && bitness === '64') return 'x86_64';
+        return '';
+      })
+      .catch(() => '');
+  };
+
   const initializeDownloadFlow = () => {
     if (!downloadFlow) return;
 
@@ -285,6 +307,10 @@
     const variantLabel = downloadFlow.querySelector('[data-variant-field-label]');
     const variantSelect = downloadFlow.querySelector('[data-variant-select]');
     const variantOptions = [...(variantSelect?.options || [])];
+    const architectureField = downloadFlow.querySelector('[data-architecture-field]');
+    const architectureLabel = downloadFlow.querySelector('[data-architecture-field-label]');
+    const architectureSelect = downloadFlow.querySelector('[data-architecture-select]');
+    const architectureOptions = [...(architectureSelect?.options || [])];
     const manifestElement = downloadFlow.querySelector('[data-download-manifest]');
     const packageName = downloadFlow.querySelector('[data-download-package]');
     const status = downloadFlow.querySelector('[data-download-status]');
@@ -314,6 +340,8 @@
     platformSelect.value = detectedOption ? detectedPlatform : 'other';
 
     let automaticSelection = true;
+    let preferredArchitecture = detectArchitecture();
+    let automaticArchitecture = true;
     let releaseState = 'loading';
     let releaseData = null;
     let releasePageUrl = fallbackUrl;
@@ -363,12 +391,30 @@
       const variant = hasVariants ? variantSelect?.value : platformConfig?.default_variant;
       const variantOption = variantSelect?.selectedOptions[0];
 
+      const architectureChoices = architectureOptions.filter((choice) => choice.dataset.platform === platform);
+      const hasArchitectures = architectureChoices.length > 1;
+      if (architectureSelect && architectureSelect.dataset.platform !== platform) {
+        architectureSelect.replaceChildren(...architectureChoices.map((choice) => choice.cloneNode(true)));
+        architectureSelect.dataset.platform = platform;
+      }
+      if (architectureSelect && hasArchitectures) {
+        const preferred = architectureChoices.some((choice) => choice.value === preferredArchitecture)
+          ? preferredArchitecture
+          : platformConfig?.default_architecture || '';
+        if (architectureSelect.value !== preferred) architectureSelect.value = preferred;
+      }
+      const selectedArchitecture = hasArchitectures ? architectureSelect?.value : '';
+
       downloadFlow.dataset.platform = platform;
       downloadFlow.dataset.hasVariants = String(hasVariants);
+      downloadFlow.dataset.hasArchitectures = String(hasArchitectures);
       downloadFlow.setAttribute('aria-busy', String(releaseState === 'loading'));
       if (variantField) variantField.hidden = !hasVariants;
       if (variantLabel) variantLabel.textContent = option?.dataset.variantLabel || '';
       if (variantSelect) variantSelect.disabled = !hasVariants;
+      if (architectureField) architectureField.hidden = !hasArchitectures;
+      if (architectureLabel) architectureLabel.textContent = option?.dataset.architectureLabel || '';
+      if (architectureSelect) architectureSelect.disabled = !hasArchitectures;
       if (packageName) packageName.textContent = option?.dataset.buildTitle || '';
       installationInstructions.forEach((instruction) => {
         instruction.hidden = instruction.dataset.downloadInstruction !== platform
@@ -398,7 +444,10 @@
         return;
       }
 
-      const suffix = platformConfig?.variants?.[variant]?.suffix;
+      const variantConfig = platformConfig?.variants?.[variant];
+      const suffix = hasArchitectures
+        ? variantConfig?.suffixes?.[selectedArchitecture]
+        : variantConfig?.suffix;
       const asset = suffix
         ? releaseData?.assets?.find((candidate) => (
           candidate.name?.endsWith(suffix)
@@ -409,16 +458,16 @@
       if (!asset) {
         downloadFlow.dataset.state = 'unavailable';
         status.textContent = formatTemplate(status.dataset.unavailableTemplate, {
-          platform: platformName
+          platform: hasArchitectures ? `${platformName} ${selectedArchitecture}` : platformName
         });
         setAction(action.dataset.releasesLabel, releasePageUrl);
         return;
       }
 
       downloadFlow.dataset.state = 'ready';
-      const architecture = isMac
-        ? variant || ''
-        : option?.dataset.architecture || '';
+      let architecture = option?.dataset.architecture || '';
+      if (hasArchitectures) architecture = selectedArchitecture || '';
+      else if (isMac) architecture = variant || '';
       status.textContent = formatTemplate(status.dataset.readyTemplate, {
         version: releaseData.tag_name.replace(/^v(?=\d)/i, ''),
         architecture,
@@ -440,7 +489,21 @@
       renderDownloadFlow();
     });
 
+    architectureSelect?.addEventListener('change', () => {
+      automaticArchitecture = false;
+      preferredArchitecture = architectureSelect.value;
+      renderDownloadFlow();
+    });
+
     renderDownloadFlow();
+
+    if (!preferredArchitecture) {
+      detectArchitectureFromClientHints().then((architecture) => {
+        if (!architecture || !automaticArchitecture) return;
+        preferredArchitecture = architecture;
+        renderDownloadFlow();
+      });
+    }
 
     let parsedApiUrl = null;
     try {

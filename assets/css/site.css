@@ -1253,6 +1253,10 @@ html[data-theme="dark"] .download {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.download-flow[data-has-architectures="true"] .download-field:first-child {
+  grid-column: 1 / -1;
+}
+
 .download-field__label,
 .download-flow__installation-label {
   display: block;

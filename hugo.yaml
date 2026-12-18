@@ -43,15 +43,24 @@ params:
   download_assets:
     linux:
       default_variant: appimage
+      default_architecture: x86_64
       variants:
         appimage:
-          suffix: -x86_64.AppImage
+          suffixes:
+            x86_64: -x86_64.AppImage
+            aarch64: -aarch64.AppImage
         deb:
-          suffix: -amd64.deb
+          suffixes:
+            x86_64: -amd64.deb
+            aarch64: -arm64.deb
         rpm:
-          suffix: -x86_64.rpm
+          suffixes:
+            x86_64: -x86_64.rpm
+            aarch64: -aarch64.rpm
         arch:
-          suffix: -x86_64.pkg.tar.zst
+          suffixes:
+            x86_64: -x86_64.pkg.tar.zst
+            aarch64: -aarch64.pkg.tar.zst
     windows:
       default_variant: x86_64
       variants:
