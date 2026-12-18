@@ -40,6 +40,7 @@
                   data-action-label="{{ .action_label }}"
                   data-platform-name="{{ .name }}"
                   data-variant-label="{{ .variant_label }}"
+                  data-architecture-label="{{ .architecture_label }}"
                 >{{ .name }}</option>
               {{ end }}
             </select>
@@ -55,6 +56,21 @@
                 {{ $platform := .id }}
                 {{ range .variants }}
                   <option value="{{ .id }}" data-platform="{{ $platform }}" data-action-label="{{ .action_label }}">{{ .name }}</option>
+                {{ end }}
+              {{ end }}
+            </select>
+            <i aria-hidden="true"></i>
+          </span>
+        </label>
+
+        <label class="download-field" data-architecture-field hidden>
+          <span class="download-field__label" data-architecture-field-label></span>
+          <span class="download-select">
+            <select data-architecture-select disabled>
+              {{ range .Params.platforms }}
+                {{ $platform := .id }}
+                {{ range .architectures }}
+                  <option value="{{ .id }}" data-platform="{{ $platform }}">{{ .name }}</option>
                 {{ end }}
               {{ end }}
             </select>
